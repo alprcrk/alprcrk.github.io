@@ -1,183 +1,191 @@
-
-(function() {
+(function () {
   "use strict";
 
+  const CONTACT_EMAIL = "alprcrk@hotmail.com";
+
   /**
-   * İşlev
+   * Yardımcılar
    */
   const select = (el, all = false) => {
-    el = el.trim()
-    if (all) {
-      return [...document.querySelectorAll(el)]
+    el = el.trim();
+    return all ? [...document.querySelectorAll(el)] : document.querySelector(el);
+  };
+
+  const header = select("#header");
+  const navbar = select("#navbar");
+  const toggle = select(".mobile-nav-toggle");
+  const navlinks = select("#navbar .nav-link", true);
+  const sections = select("section", true);
+  let portfolioIsotope = null;
+
+  /**
+   * Mobil menü
+   */
+  const setMobileMenu = (open) => {
+    navbar.classList.toggle("navbar-mobile", open);
+    toggle.classList.toggle("bi-list", !open);
+    toggle.classList.toggle("bi-x", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+
+  toggle.addEventListener("click", () => {
+    setMobileMenu(!navbar.classList.contains("navbar-mobile"));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && navbar.classList.contains("navbar-mobile")) {
+      setMobileMenu(false);
+      toggle.focus();
+    }
+  });
+
+  /**
+   * Bölüm gösterme (tek sayfa geçişleri)
+   */
+  const setActiveLink = (hash) => {
+    navlinks.forEach((item) => {
+      const active = item.getAttribute("href") === hash;
+      item.classList.toggle("active", active);
+      if (active) item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    });
+  };
+
+  const showSection = (hash, animate = true) => {
+    const section = hash && hash !== "#header" ? select(hash) : null;
+
+    setActiveLink(section ? hash : "#header");
+    if (navbar.classList.contains("navbar-mobile")) setMobileMenu(false);
+
+    if (!section || section.tagName !== "SECTION") {
+      header.classList.remove("header-top");
+      sections.forEach((item) => item.classList.remove("section-show"));
+      return;
+    }
+
+    const reveal = () => {
+      sections.forEach((item) => item.classList.remove("section-show"));
+      section.classList.add("section-show");
+      window.scrollTo(0, 0);
+      // Isotope gizli bölümde ölçüm yapamadığı için görünür olunca yeniden yerleştir
+      if (hash === "#portfolio" && portfolioIsotope) portfolioIsotope.layout();
+    };
+
+    if (!header.classList.contains("header-top")) {
+      header.classList.add("header-top");
+      animate ? setTimeout(reveal, 350) : reveal();
     } else {
-      return document.querySelector(el)
+      reveal();
     }
+  };
+
+  // Menü ve iç bağlantılar (#about, #portfolio...) için ortak davranış
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute("href");
+    if (hash.length < 2 || !select(hash)) return;
+
+    e.preventDefault();
+    if (window.location.hash !== hash) {
+      history.pushState(null, "", hash === "#header" ? window.location.pathname : hash);
+    }
+    showSection(hash);
+  });
+
+  // Tarayıcının geri/ileri tuşları
+  window.addEventListener("popstate", () => showSection(window.location.hash));
+
+  // Sayfa doğrudan bir bölüm bağlantısıyla açıldıysa
+  window.addEventListener("load", () => {
+    if (window.location.hash) showSection(window.location.hash);
+  });
+
+  /**
+   * Projeler: filtre
+   */
+  window.addEventListener("load", () => {
+    const portfolioContainer = select(".portfolio-container");
+    if (!portfolioContainer || typeof Isotope === "undefined") return;
+
+    portfolioIsotope = new Isotope(portfolioContainer, {
+      itemSelector: ".portfolio-item",
+      layoutMode: "fitRows",
+    });
+
+    const filters = select("#portfolio-flters li", true);
+    const applyFilter = (el) => {
+      filters.forEach((f) => {
+        f.classList.remove("filter-active");
+        f.setAttribute("aria-pressed", "false");
+      });
+      el.classList.add("filter-active");
+      el.setAttribute("aria-pressed", "true");
+      portfolioIsotope.arrange({ filter: el.getAttribute("data-filter") });
+    };
+
+    filters.forEach((el) => {
+      el.setAttribute("aria-pressed", String(el.classList.contains("filter-active")));
+      el.addEventListener("click", () => applyFilter(el));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          applyFilter(el);
+        }
+      });
+    });
+  });
+
+  /**
+   * Projeler: görsel büyütme
+   */
+  if (typeof GLightbox !== "undefined") {
+    GLightbox({ selector: ".portfolio-lightbox" });
   }
 
   /**
-   * İşlev
+   * İletişim formu
+   * GitHub Pages sunucu tarafı kod (PHP) çalıştırmaz. Form, ziyaretçinin
+   * e-posta uygulamasını mesaj hazır şekilde açar.
    */
-  const on = (type, el, listener, all = false) => {
-    let selectEl = select(el, all)
+  const form = select("#contact-form");
+  if (form) {
+    const errorBox = form.querySelector(".error-message");
+    const sentBox = form.querySelector(".sent-message");
 
-    if (selectEl) {
-      if (all) {
-        selectEl.forEach(e => e.addEventListener(type, listener))
-      } else {
-        selectEl.addEventListener(type, listener)
-      }
-    }
-  }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      sentBox.style.display = "none";
 
-  /**
-   * Mobil
-   */
-  on('click', '.mobile-nav-toggle', function(e) {
-    select('#navbar').classList.toggle('navbar-mobile')
-    this.classList.toggle('bi-list')
-    this.classList.toggle('bi-x')
-  })
-
-  /**
-   * Kaydırma
-   */
-  on('click', '#navbar .nav-link', function(e) {
-    let section = select(this.hash)
-    if (section) {
-      e.preventDefault()
-
-      let navbar = select('#navbar')
-      let header = select('#header')
-      let sections = select('section', true)
-      let navlinks = select('#navbar .nav-link', true)
-
-      navlinks.forEach((item) => {
-        item.classList.remove('active')
-      })
-
-      this.classList.add('active')
-
-      if (navbar.classList.contains('navbar-mobile')) {
-        navbar.classList.remove('navbar-mobile')
-        let navbarToggle = select('.mobile-nav-toggle')
-        navbarToggle.classList.toggle('bi-list')
-        navbarToggle.classList.toggle('bi-x')
-      }
-
-      if (this.hash == '#header') {
-        header.classList.remove('header-top')
-        sections.forEach((item) => {
-          item.classList.remove('section-show')
-        })
+      if (!form.checkValidity()) {
+        errorBox.textContent = "Lütfen tüm alanları doldurun ve geçerli bir e-posta adresi girin.";
+        errorBox.style.display = "block";
+        const firstInvalid = form.querySelector(":invalid");
+        if (firstInvalid) firstInvalid.focus();
         return;
       }
 
-      if (!header.classList.contains('header-top')) {
-        header.classList.add('header-top')
-        setTimeout(function() {
-          sections.forEach((item) => {
-            item.classList.remove('section-show')
-          })
-          section.classList.add('section-show')
+      const data = new FormData(form);
+      const subject = data.get("subject").trim();
+      const body =
+        data.get("message").trim() +
+        "\n\n— " + data.get("name").trim() + " (" + data.get("email").trim() + ")";
 
-        }, 350);
-      } else {
-        sections.forEach((item) => {
-          item.classList.remove('section-show')
-        })
-        section.classList.add('section-show')
-      }
+      window.location.href =
+        "mailto:" + CONTACT_EMAIL +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
 
-    }
-  }, true)
-
- /**
-   * Aktif
-   */
-  window.addEventListener('load', () => {
-    if (window.location.hash) {
-      let initial_nav = select(window.location.hash)
-
-      if (initial_nav) {
-        let header = select('#header')
-        let navlinks = select('#navbar .nav-link', true)
-
-        header.classList.add('header-top')
-
-        navlinks.forEach((item) => {
-          if (item.getAttribute('href') == window.location.hash) {
-            item.classList.add('active')
-          } else {
-            item.classList.remove('active')
-          }
-        })
-
-        setTimeout(function() {
-          initial_nav.classList.add('section-show')
-        }, 350);
-      }
-    }
-  });
-
-  /**
-   * Bilgiler
-   */
-  let skilsContent = select('.skills-content');
-  if (skilsContent) {
-    new Waypoint({
-      element: skilsContent,
-      offset: '80%',
-      handler: function(direction) {
-        let progress = select('.progress .progress-bar', true);
-        progress.forEach((el) => {
-          el.style.width = el.getAttribute('aria-valuenow') + '%'
-        });
-      }
-    })
+      sentBox.textContent =
+        "E-posta uygulamanız açılıyor. Açılmazsa doğrudan " + CONTACT_EMAIL + " adresine yazabilirsiniz.";
+      sentBox.style.display = "block";
+    });
   }
 
   /**
-   * Projeler
+   * Alt bilgi yılı
    */
-  window.addEventListener('load', () => {
-    let portfolioContainer = select('.portfolio-container');
-    if (portfolioContainer) {
-      let portfolioIsotope = new Isotope(portfolioContainer, {
-        itemSelector: '.portfolio-item',
-        layoutMode: 'fitRows'
-      });
-
-      let portfolioFilters = select('#portfolio-flters li', true);
-
-      on('click', '#portfolio-flters li', function(e) {
-        e.preventDefault();
-        portfolioFilters.forEach(function(el) {
-          el.classList.remove('filter-active');
-        });
-        this.classList.add('filter-active');
-
-        portfolioIsotope.arrange({
-          filter: this.getAttribute('data-filter')
-        });
-      }, true);
-    }
-
-  });
-
-  /**
-   * Projeler
-   */
-  const portfolioLightbox = GLightbox({
-    selector: '.portfolio-lightbox'
-  });
-
-  /**
-   * Projeler
-   */
-  const portfolioDetailsLightbox = GLightbox({
-    selector: '.portfolio-details-lightbox',
-    width: '90%',
-    height: '90vh'
-  });
-
-})()
+  const year = select("#year");
+  if (year) year.textContent = new Date().getFullYear();
+})();

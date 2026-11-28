@@ -1,12 +1,37 @@
-# NeosAcademy-Lessons
-# Projeler
+# Alper Çırak — Kişisel Portfolyo
 
-Bu repo, çeşitli projeler içermektedir. İşte projelerin listesi:
+Canlı site: **https://alprcrk.github.io/**
 
-1. [Kişisel Sayfam](https://alprcrk.github.io/)
-2. [Neos Group Project](https://alprcrk.github.io/proje/Neos-Group-Project-main/)
-3. [Clone Proje](https://alprcrk.github.io/proje/clone-proje/) 
-4. [Trendyol Clone](https://alprcrk.github.io/proje/trendyol-clone/)
-5. [PCCO-9](https://alprcrk.github.io/proje/Pcco-9/)
+Tek sayfalık kişisel portfolyo (HTML, CSS, vanilla JavaScript; Bootstrap, Isotope ve GLightbox). GitHub Pages üzerinden yayınlanır, derleme adımı yoktur.
 
-Her bir proje bağlantısı, projenin detaylı açıklamalarını içeren sayfaya yönlendirecektir. İlgili projeleri incelemek için bağlantılara tıklayabilirsiniz.
+## Projeler
+
+| Proje | Canlı demo |
+| --- | --- |
+| NeosHouse (Neos grup projesi) | https://alprcrk.github.io/proje/Neos-Group-Project-main/ |
+| PCCO-9 | https://alprcrk.github.io/proje/Pcco-9/ |
+| Netflix Klon (arayüz) | https://alprcrk.github.io/proje/clone-proje/ |
+| Trendyol Klon (arayüz) | https://alprcrk.github.io/proje/trendyol-clone/ |
+
+## Klasör yapısı
+
+```
+index.html            Ana sayfa
+styles.css            Site stilleri
+assets/js/main.js     Menü, bölüm geçişleri, proje filtresi, iletişim formu
+assets/img/           Profil, arka plan ve proje görselleri (WebP)
+assets/vendor/        Bootstrap, ikonlar, Isotope, GLightbox
+proje/                Canlı demo projeleri
+```
+
+## Yerelde çalıştırma
+
+```bash
+python3 -m http.server 8000
+# http://localhost:8000 adresini açın
+```
+
+## Notlar
+
+- GitHub Pages sunucu tarafı kod (PHP) çalıştırmaz; iletişim formu ziyaretçinin e-posta uygulamasını hazır mesajla açar.
+- Yeni proje eklerken görseli `assets/img/portfolio/` altına 960×600 WebP olarak koyun ve `index.html` içindeki bir proje kartını kopyalayın. Filtre sınıfları: `filter-frontend`, `filter-backend`, `filter-fullstack`.
