@@ -113,6 +113,11 @@
       layoutMode: "fitRows",
     });
 
+    // Web fontları geç yüklenirse açıklama yükseklikleri değişir; yeniden yerleştir
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => portfolioIsotope.layout());
+    }
+
     const filters = select("#portfolio-flters li", true);
     const applyFilter = (el) => {
       filters.forEach((f) => {
