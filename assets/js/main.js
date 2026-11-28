@@ -155,7 +155,8 @@
    * İlk gönderimde FormSubmit bu adrese bir onay (activation) e-postası yollar;
    * oradaki bağlantıya bir kez tıklandıktan sonra form kalıcı olarak çalışır.
    */
-  const FORM_ENDPOINT = "https://formsubmit.co/ajax/" + CONTACT_EMAIL;
+  // FormSubmit'in verdiği takma kimlik: e-posta adresi kaynak kodda açıkça görünmesin diye
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/243c18bdd910d9940b106eddc14df1da";
 
   const form = select("#contact-form");
   if (form) {

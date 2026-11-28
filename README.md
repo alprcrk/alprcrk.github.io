@@ -40,5 +40,5 @@ python3 -m http.server 8000
 
 ## Notlar
 
-- GitHub Pages sunucu tarafı kod (PHP) çalıştırmaz; iletişim formu mesajları [FormSubmit](https://formsubmit.co) üzerinden e-postaya iletir. Alıcı adres `assets/js/main.js` içindeki `CONTACT_EMAIL` sabitidir. İlk gönderimde bu adrese gelen onay e-postasındaki "Activate Form" bağlantısına bir kez tıklanmalıdır. Servise ulaşılamazsa form, mesajı e-posta uygulamasıyla göndermeyi önerir.
+- GitHub Pages sunucu tarafı kod (PHP) çalıştırmaz; iletişim formu mesajları [FormSubmit](https://formsubmit.co) üzerinden e-postaya iletir. Alıcı, `assets/js/main.js` içindeki `FORM_ENDPOINT` takma kimliğiyle (FormSubmit onay e-postasındaki kod) belirlenir. İlk gönderimde bu adrese gelen onay e-postasındaki "Activate Form" bağlantısına bir kez tıklanmalıdır. Servise ulaşılamazsa form, mesajı e-posta uygulamasıyla göndermeyi önerir.
 - Yeni proje eklerken görseli `assets/img/portfolio/` altına 960×600 WebP olarak koyun ve `index.html` içindeki bir proje kartını kopyalayın. Filtre sınıfları: `filter-frontend`, `filter-backend`, `filter-fullstack`.
