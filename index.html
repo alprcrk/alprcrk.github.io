@@ -457,7 +457,7 @@
         </div>
       </div>
 
-      <!-- GitHub Pages PHP çalıştırmaz; form, ziyaretçinin e-posta uygulamasını hazır mesajla açar. -->
+      <!-- GitHub Pages PHP çalıştırmaz; mesajlar FormSubmit (formsubmit.co) üzerinden e-postaya iletilir. -->
       <form id="contact-form" class="mt-4" novalidate>
         <div class="row">
           <div class="col-md-6 form-group">
@@ -477,11 +477,13 @@
           <label for="message" class="visually-hidden">Mesajınız</label>
           <textarea class="form-control" name="message" id="message" rows="5" placeholder="Mesajınız" required></textarea>
         </div>
+        <!-- Spam botları için gizli tuzak alanı: insanlar görmez, doldurulursa gönderim reddedilir -->
+        <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="my-3" aria-live="polite">
           <div class="error-message"></div>
           <div class="sent-message"></div>
         </div>
-        <div class="text-center"><button type="submit">Gönder</button></div>
+        <div class="text-center"><button type="submit" id="contact-submit">Gönder</button></div>
       </form>
 
       <p class="site-footer">© <span id="year">2026</span> Alper Çırak</p>

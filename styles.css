@@ -904,3 +904,23 @@ button.mobile-nav-toggle {
 .portfolio-caption a + a {
   margin-left: 16px;
 }
+
+/* İletişim formu: bot tuzağı alanı ve gönderim durumu */
+.contact .hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.contact form button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.contact .error-message a {
+  color: #fff;
+  text-decoration: underline;
+  font-weight: 700;
+}

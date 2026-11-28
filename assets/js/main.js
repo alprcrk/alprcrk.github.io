@@ -150,41 +150,106 @@
 
   /**
    * İletişim formu
-   * GitHub Pages sunucu tarafı kod (PHP) çalıştırmaz. Form, ziyaretçinin
-   * e-posta uygulamasını mesaj hazır şekilde açar.
+   * GitHub Pages sunucu tarafı kod (PHP) çalıştırmaz. Mesajlar FormSubmit
+   * (https://formsubmit.co) üzerinden CONTACT_EMAIL adresine iletilir.
+   * İlk gönderimde FormSubmit bu adrese bir onay (activation) e-postası yollar;
+   * oradaki bağlantıya bir kez tıklandıktan sonra form kalıcı olarak çalışır.
    */
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/" + CONTACT_EMAIL;
+
   const form = select("#contact-form");
   if (form) {
     const errorBox = form.querySelector(".error-message");
     const sentBox = form.querySelector(".sent-message");
+    const submitBtn = form.querySelector('button[type="submit"]');
 
-    form.addEventListener("submit", (e) => {
+    const showError = (html) => {
+      sentBox.style.display = "none";
+      errorBox.innerHTML = html;
+      errorBox.style.display = "block";
+    };
+
+    const mailtoFallback = (data) =>
+      "mailto:" + CONTACT_EMAIL +
+      "?subject=" + encodeURIComponent(data.get("subject").trim()) +
+      "&body=" + encodeURIComponent(
+        data.get("message").trim() + "\n\n— " + data.get("name").trim() + " (" + data.get("email").trim() + ")"
+      );
+
+    const setLoading = (loading) => {
+      submitBtn.disabled = loading;
+      submitBtn.textContent = loading ? "Gönderiliyor…" : "Gönder";
+      form.setAttribute("aria-busy", String(loading));
+    };
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errorBox.style.display = "none";
       sentBox.style.display = "none";
 
       if (!form.checkValidity()) {
-        errorBox.textContent = "Lütfen tüm alanları doldurun ve geçerli bir e-posta adresi girin.";
-        errorBox.style.display = "block";
+        showError("Lütfen tüm alanları doldurun ve geçerli bir e-posta adresi girin.");
         const firstInvalid = form.querySelector(":invalid");
         if (firstInvalid) firstInvalid.focus();
         return;
       }
 
       const data = new FormData(form);
-      const subject = data.get("subject").trim();
-      const body =
-        data.get("message").trim() +
-        "\n\n— " + data.get("name").trim() + " (" + data.get("email").trim() + ")";
+      // Bot tuzağı doluysa sessizce başarılı gibi davran
+      if (data.get("_honey")) {
+        form.reset();
+        sentBox.textContent = "Mesajınız gönderildi. Teşekkürler!";
+        sentBox.style.display = "block";
+        return;
+      }
 
-      window.location.href =
-        "mailto:" + CONTACT_EMAIL +
-        "?subject=" + encodeURIComponent(subject) +
-        "&body=" + encodeURIComponent(body);
+      const payload = {
+        name: data.get("name").trim(),
+        email: data.get("email").trim(),
+        _replyto: data.get("email").trim(),
+        _subject: "Portfolyo iletişim: " + data.get("subject").trim(),
+        Konu: data.get("subject").trim(),
+        Mesaj: data.get("message").trim(),
+        _template: "table",
+        _captcha: "false",
+      };
 
-      sentBox.textContent =
-        "E-posta uygulamanız açılıyor. Açılmazsa doğrudan " + CONTACT_EMAIL + " adresine yazabilirsiniz.";
-      sentBox.style.display = "block";
+      setLoading(true);
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+
+        const json = await res.json().catch(() => ({}));
+        const ok = res.ok && String(json.success) === "true";
+
+        if (ok) {
+          form.reset();
+          sentBox.textContent = "Mesajınız gönderildi. En kısa sürede dönüş yapacağım, teşekkürler!";
+          sentBox.style.display = "block";
+        } else if (/activat/i.test(json.message || "")) {
+          // Form henüz onaylanmadı (site sahibinin onay e-postasına tıklaması gerekiyor)
+          showError(
+            'Form şu an devreye alınıyor. Mesajınızı <a href="' + mailtoFallback(data) +
+            '">e-posta ile göndermek için tıklayın</a>.'
+          );
+        } else {
+          throw new Error(json.message || "HTTP " + res.status);
+        }
+      } catch (err) {
+        showError(
+          'Mesaj gönderilemedi. Lütfen <a href="' + mailtoFallback(data) +
+          '">e-posta ile gönderin</a> ya da ' + CONTACT_EMAIL + " adresine yazın."
+        );
+      } finally {
+        setLoading(false);
+      }
     });
   }
 
