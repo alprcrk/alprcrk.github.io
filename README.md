@@ -12,6 +12,7 @@ Tek sayfalık kişisel portfolyo (HTML, CSS, vanilla JavaScript; Bootstrap, Isot
 | PCCO-9 | https://alprcrk.github.io/proje/Pcco-9/ |
 | Netflix Klon (arayüz) | https://alprcrk.github.io/proje/clone-proje/ |
 | Trendyol Klon (arayüz) | https://alprcrk.github.io/proje/trendyol-clone/ |
+| Tobeto Platformu (demo modu, örnek verilerle) | https://alprcrk.github.io/proje/tobeto/ |
 
 | Proje | Kaynak kod |
 | --- | --- |
