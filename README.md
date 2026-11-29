@@ -16,6 +16,7 @@ Tek sayfalık kişisel portfolyo (HTML, CSS, vanilla JavaScript; Bootstrap, Isot
 | Proje | Kaynak kod |
 | --- | --- |
 | Tobeto Platformu (bootcamp final projesi) | [Backend](https://github.com/alprcrk/TobetoPlatformFinalProject_Pair_4) · [Frontend](https://github.com/alprcrk/TobetoPlatformFinalProject_Pair_4_FrontEnd) |
+| Moviex (Neos ekip projesi, Django) | https://github.com/alprcrk/Neos-Lessons/tree/main/videoproject |
 | E-Ticaret Web API | https://github.com/alprcrk/MyFinalProject-2B2 |
 | Araç Kiralama (ReCap) | https://github.com/alprcrk/ReCapProject |
 | Course Academy API | https://github.com/alprcrk/2B2-CourseAcademy |
