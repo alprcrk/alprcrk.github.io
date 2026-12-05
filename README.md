@@ -13,6 +13,7 @@ Tek sayfalık kişisel portfolyo (HTML, CSS, vanilla JavaScript; Bootstrap, Isot
 | Netflix Klon (arayüz) | https://alprcrk.github.io/proje/clone-proje/ |
 | Trendyol Klon (arayüz) | https://alprcrk.github.io/proje/trendyol-clone/ |
 | Tobeto Platformu (demo modu, örnek verilerle) | https://alprcrk.github.io/proje/tobeto/ |
+| Moviex (Django, Render üzerinde; demo@moviex.com / Demo1234) | https://moviex-nfo5.onrender.com |
 
 | Proje | Kaynak kod |
 | --- | --- |
